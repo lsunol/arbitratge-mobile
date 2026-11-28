@@ -10,7 +10,7 @@ import { createHash, generateKeyPairSync } from "node:crypto";
 import { mkdirSync, symlinkSync } from "node:fs";
 import { buildManifest } from "../verificador/tools/gen-manifest.mjs";
 import { buildMetadata } from "../../scripts/fetch-release-metadata.mjs";
-import { stage, BRAND_FILES, FONT_FILES, LANDING_FILES, MARKER } from "../../scripts/stamp-web.mjs";
+import { stage, BRAND_FILES, FONT_FILES, LANDING_FILES, SHOT_FILES, MARKER } from "../../scripts/stamp-web.mjs";
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(web, p), "utf8");
@@ -82,18 +82,18 @@ t("estructura: lang ca, un h1, skip link, landmarks, sin target=_blank", () => {
 });
 t("textos catalans exigits (spec UX/visual, 04 §7.8)", () => {
   for (const s of [
-    "Examen d'àrbitre de Futbol amb Botons",
-    "Fes l'examen al mòbil, sense internet. Si l'aproves, aconsegueixes una credencial d'àrbitre.",
+    "Treu-te el carnet d'àrbitre de Futbol amb Botons",
+    "Fes l'examen al mòbil, sense internet. Si l'aproves, aconsegueixes la teva credencial d'àrbitre.",
+    "Com funciona?", "Fes l'examen", "Mira com t'ha anat", "Aconsegueix la credencial", "© 2026",
     "Descarregar l'app (APK)",
     "Només per a Android 8.0 o superior.",
     "Si no tens un mòbil Android, aquesta app no funcionarà.",
     "Vols comprovar una credencial?", "Obre el verificador", "Obrir el verificador", "Verificar una credencial",
-    "Per a organitzadors i qualsevol persona que rebi una credencial d'àrbitre del CFBB. Es comprova al teu navegador; no s'envia cap dada.",
+    "Per a organitzadors i qualsevol persona que rebi una credencial d'àrbitre. Es comprova al teu navegador; no s'envia cap dada.",
     "Si algú t'ha enviat un enllaç al verificador, no l'obris: entra des d'aquesta pàgina o escriu l'adreça tu mateix.",
-    "Aquesta marca ajuda a detectar canvis casuals; no és una prova contra un dispositiu modificat o una clau extreta.",
     "Com instal·lar-la", "Si el mòbil o Play Protect diuen que l'app és una amenaça, és nociva o ha estat bloquejada",
-    "Comprovació avançada", "SHA-256 de l'APK", "Privacitat", "Aquesta pàgina no té formularis, galetes ni analítica pròpia.",
-    "Descarrega l'app només des de l'adreça que t'ha donat el CFBB.", "Exemple amb dades inventades. Representació simplificada de la credencial que obtens si aproves.",
+    "Comprovació avançada", "SHA-256 de l'APK",
+    "Descarrega l'app només des d'aquesta pàgina.", "Exemple amb dades inventades. Representació simplificada de la credencial que obtens si aproves.",
   ]) assert.ok(html.includes(s), "falta: " + s);
   assert.ok(!html.includes("Així és la credencial"));
   for (const bad of ["segur", "oficial", "garantit", "VÀLIDA", "✓", "✔"]) assert.ok(!html.includes(bad), "no debe aparecer: " + bad);
@@ -101,10 +101,11 @@ t("textos catalans exigits (spec UX/visual, 04 §7.8)", () => {
 t("enlaces: verificador ≥2 relativos, CTA APK con marcador, el resto locales o ancla", () => {
   assert.ok((html.match(/href="verificador\/"/g) || []).length >= 2);
   assert.ok((html.match(/href="__APK_URL__"/g) || []).length >= 1);
-  for (const m of html.matchAll(/href="([^"]+)"/g)) assert.ok(/^(#|verificador\/$|__APK_URL__$|__RELEASE_NOTES_URL__$|brand\/|fonts\/|styles\.css$|https:\/\/__HOST__\/$)/.test(m[1]), m[1]);
+  for (const m of html.matchAll(/href="([^"]+)"/g)) assert.ok(/^(#|verificador\/$|__APK_URL__$|__RELEASE_NOTES_URL__$|\.\/$|brand\/|fonts\/|shots\/|styles\.css$|https:\/\/__HOST__\/$)/.test(m[1]), m[1]);
 });
-t("privacidad en <details>; sin contacto inventado", () => {
-  assert.match(html, /<details class="disc">\s*<summary><span>Privacitat/);
+t("sin CFBB, sin privacidad ni límites en la landing; sin contacto inventado", () => {
+  assert.ok(!/CFBB/i.test(html + css), "la web es transversal: no debe nombrar al CFBB");
+  assert.ok(!/Privacitat|Límits de la verificació/.test(html));
   assert.ok(!/mailto:|tel:|\b[\w.-]+@[\w-]+\.[a-z]{2,}/i.test(html));
 });
 t("sin afirmaciones reales: ni fecha, ni tamaño, ni hash en el código fuente; marcadores esperados", () => {
@@ -172,7 +173,7 @@ t("stamp preview: sin marcadores, latest.json según 05 §6.5, sin URL del APK, 
   for (const f of ["sw.js", "manifest.webmanifest"]) assert.ok(!fl.includes(f), "raíz: " + f);
   assert.ok(!fl.some((f) => /(^|\/)(test|tools|fixtures|test-vectors)\//.test(f) || /README/.test(f)));
   assert.deepEqual(fl.filter((f) => f.startsWith("verificador/keys/")), ["verificador/keys/index.json", "verificador/keys/s1.json"]); // clave de producción real
-  assert.deepEqual(fl.filter((f) => !f.startsWith("verificador/")), [...new Set([MARKER, ...LANDING_FILES, ...BRAND_FILES, ...FONT_FILES, "latest.json"])].sort());
+  assert.deepEqual(fl.filter((f) => !f.startsWith("verificador/")), [...new Set([MARKER, ...LANDING_FILES, ...BRAND_FILES, ...FONT_FILES, ...SHOT_FILES, "latest.json"])].sort());
   for (const f of JSON.parse(readFileSync(join(out, "verificador/precache-manifest.json"), "utf8")).files) assert.ok(fl.includes("verificador/" + f.path), f.path);
 });
 t("stamp con --host de Pages (sin dominio propio): landing y latest.json con esa URL, sin CNAME; otros hosts se rechazan", () => {

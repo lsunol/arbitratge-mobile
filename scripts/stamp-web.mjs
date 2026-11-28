@@ -39,6 +39,7 @@ const BANK_VERSION = /^[0-9A-Za-z._+-]{1,24}$/;
 // Listas blancas exactas (relativas a web/ y a web/verificador/).
 export const LANDING_FILES = ["index.html", "styles.css", "CNAME", ".nojekyll"];
 export const BRAND_FILES = ["brand/arbitratge-icona.svg", "brand/arbitratge-marca-negatiu-subtitol.svg", "brand/favicon.svg", "brand/favicon-32.png"];
+export const SHOT_FILES = ["shots/app-inici.webp", "shots/app-resultat.webp", "shots/app-credencial.webp", "shots/verificador-valida.webp"];
 export const FONT_FILES = ["fonts/atkinson-next.woff2", "fonts/atkinson-mono.woff2", "fonts/OFL-Atkinson-Next.txt", "fonts/OFL-Atkinson-Mono.txt"];
 export const VERIFIER_FILES = [
   "index.html", "app.js", "styles.css", "manifest.webmanifest", "sw.js", "precache-manifest.json",
@@ -234,8 +235,8 @@ export function stage(o) {
   const allowed = new Set(vfiles);
   for (const f of declared.files) if (!allowed.has(f.path)) bad(`fichero del verificador no permitido (fuera de la lista blanca): ${f.path}`);
   if (JSON.stringify(declared) !== JSON.stringify(buildManifest(vroot))) bad("verificador/precache-manifest.json desactualizado (ejecuta web/verificador/tools/gen-manifest.mjs)");
-  for (const f of ["latest.json", ...LANDING_FILES, ...BRAND_FILES, ...FONT_FILES]) safeFile(web, f);
-  const landing = [...LANDING_FILES.filter((f) => usesCname || f !== "CNAME"), ...BRAND_FILES, ...FONT_FILES];
+  for (const f of ["latest.json", ...LANDING_FILES, ...BRAND_FILES, ...FONT_FILES, ...SHOT_FILES]) safeFile(web, f);
+  const landing = [...LANDING_FILES.filter((f) => usesCname || f !== "CNAME"), ...BRAND_FILES, ...FONT_FILES, ...SHOT_FILES];
 
   // Escritura
   if (existsSync(out)) rmSync(out, { recursive: true, force: true }); // solo <repo>/_site con marca o vacío (checkOut)

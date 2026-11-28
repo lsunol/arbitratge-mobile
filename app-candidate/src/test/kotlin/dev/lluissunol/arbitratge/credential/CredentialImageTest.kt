@@ -23,7 +23,7 @@ class CredentialImageTest {
         val token = TestEnv.realIssuingToken()
         val qr = QrEncoder.encode(token)
         val bmp = CredentialImage.render(
-            "Maria Puig Vila", "APTE", "Data de l'examen", "20/11/2026", "Codi", "7F3A-92C1", "Credencial d'àrbitre · CFBB", qr,
+            "Maria Puig Vila", "APTE", "Data de l'examen", "20/11/2026", "Codi", "7F3A-92C1", "Credencial d'àrbitre", qr,
         )
         assertEquals(CredentialImage.WIDTH, bmp.width)
         val px = IntArray(bmp.width * bmp.height).also { bmp.getPixels(it, 0, bmp.width, 0, 0, bmp.width, bmp.height) }

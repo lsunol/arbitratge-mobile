@@ -1,6 +1,6 @@
 {
-  "name": "Verificador de credencials · CFBB",
-  "short_name": "Verificador CFBB",
+  "name": "Verificador de credencials",
+  "short_name": "Verificador",
   "description": "Comprova credencials d'àrbitre de Futbol amb Botons. Funciona sense connexió un cop preparat.",
   "lang": "ca",
   "dir": "ltr",

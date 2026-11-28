@@ -1,4 +1,4 @@
-// Verificador CFBB: interfaz. La lógica ARB1 está en lib/arb1.js (misma que usan los tests).
+// Verificador: interfaz. La lógica ARB1 está en lib/arb1.js (misma que usan los tests).
 // Todo el texto dinámico se escribe con textContent (sin HTML dinámico): el contenido del token
 // no es de fiar.
 import { verifyToken, FORBIDDEN_NAME_CHARS_RE } from "./lib/arb1.js";
@@ -274,7 +274,7 @@ function showResult(res) {
     const len = n <= 20 ? "s" : n <= 40 ? "m" : "l";
     const band = el("header", { class: "carnet-band" },
       el("img", { class: "carnet-sym", src: "icons/icon.svg", alt: "", width: "40", height: "40" }),
-      el("p", { class: "carnet-title" }, "Credencial d'àrbitre", el("span", {}, "Futbol amb Botons · CFBB")));
+      el("p", { class: "carnet-title" }, "Credencial d'àrbitre", el("span", {}, "Futbol amb Botons")));
     const row = (k, v, cls) => el("div", {}, el("dt", {}, k), el("dd", { class: cls || false }, v));
     card = el("article", { class: "carnet" },
       band,

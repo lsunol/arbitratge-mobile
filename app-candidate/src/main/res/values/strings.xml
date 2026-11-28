@@ -222,7 +222,7 @@
 
     <!-- C11 Credencial -->
     <string name="cred_title">Credencial d\'aptitud</string>
-    <string name="cred_subtitle">Àrbitre de Futbol amb Botons · CFBB</string>
+    <string name="cred_subtitle">Àrbitre de Futbol amb Botons</string>
     <string name="cred_field_result">Resultat</string>
     <string name="cred_value_apte">APTE</string>
     <string name="cred_field_date">Data de l\'examen</string>
@@ -231,7 +231,7 @@
     <string name="btn_download">Descarregar</string>
     <string name="btn_share">Compartir</string>
     <string name="cred_field_code">Codi</string>
-    <string name="cred_image_header">Credencial d\'àrbitre · CFBB</string>
+    <string name="cred_image_header">Credencial d\'àrbitre</string>
     <string name="cred_download_ok">Imatge desada a Baixades.</string>
     <string name="cred_download_fail">No s\'ha pogut desar la imatge.</string>
     <string name="cred_share_title">Comparteix la credencial</string>
