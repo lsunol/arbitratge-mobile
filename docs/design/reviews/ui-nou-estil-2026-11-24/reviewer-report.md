@@ -55,7 +55,7 @@ No he escrito `docs/design/reviews/ui-nou-estil-2026-11-24/reviewer-report.md`: 
 ---
 
 Notas para el orquestador:
-- Hice capturas propias del banco real a 130 % y 200 % en `C:\Users\lluis\projects\arbitratge-bank\work\qa\rv\`: `q01..q10-130|200.png`, y las `-sw` después del swipe.
+- Hice capturas propias del banco real a 130 % y 200 % en la carpeta privada de QA del banco (fuera de este repo): `q01..q10-130|200.png`, y las `-sw` después del swipe.
 - `rv/run.mjs` y `rv/run2.mjs` son mis scripts de captura y también están ahí. Las dos carpetas son privadas.
 - El emulador queda con `font_scale 1.0`, tema claro y la app de revisión con un examen a medias.
 

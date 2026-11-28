@@ -46,7 +46,8 @@ organizador.
 
 ## 1. Inventario del proyecto base
 
-Ruta: `C:\Users\lluis\Visual Studio Code Projects\arbitratge`. Repo declarado:
+Ruta: clon local del proyecto base, fuera de este repo (ruta en `~/AGENTS.md`; si no consta,
+pregúntala). Repo declarado:
 `github.com/cfbbarcelona/arbitratge` (producción: arbitratge.futbolbotons.cat).
 **[H] El repo base es público** (documentado en `02-credencial-y-amenazas.md`; ver también
 `AGENTS.md` de este repo). Consecuencia: el banco actual del base ya fue publicado allí, pero

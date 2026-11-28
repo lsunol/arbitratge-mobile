@@ -25,14 +25,14 @@ salvo que el usuario diga expresamente que se difiere (ver T-04).
 - [x] Registrar la decisión (UI-09 registrada; falta la captura de emulador y la revisión de diseño) en `docs/design/decisiones-usuario-ui.md` (UI-09) con su comprobación mecánica y captura de emulador.
 - [ ] Ojo: sin «Tornar a l'inici» el usuario solo sale con el gesto/botón atrás del sistema (ya era así en UI-08(a)); confirmar que es aceptable.
 
-## T-03 · Nuevo banco de preguntas y nuevas reglas del examen (2026-11-28) — banco listo, falta regenerar el APK
+## T-03 · Nuevo banco de preguntas y nuevas reglas del examen (2026-11-28) — banco y APK 1.0.0 hechos, falta QA visual
 
-- [x] Banco nuevo en `C:\Users\lluis\projects\arbitratge-bank` (192 preguntas). Los APK pasan a generarse con este banco.
+- [x] Banco nuevo en la carpeta privada del banco (192 preguntas). Los APK pasan a generarse con este banco.
 - [x] Reglas del examen (en `arbitratge-bank/bank/bank.json`: `num_questions=40`, `pass_threshold_count=35`, `time_limit_minutes=30`, `exam_version` subida a `2026-11-2`; copia previa en `bank/history/`): **40 preguntas**, aprobado con **35 aciertos**, **30 minutos**.
 - [x] Verificado (`packReleaseBank`: 192 preguntas activas, N=40, 30 min, umbral 35, shuffle activo; sin imprimir contenido; solo recuentos/IDs, como `bank-curator`): que el banco valida (`BankValidator`),
       que `num_questions=40`, `pass_threshold_count=35`, `time_limit_minutes=30`, `shuffle_questions` y `shuffle_options` en `true`,
       y que `ok ≤ tot ≤ 99`, `bank_version` cumple `^[0-9A-Za-z._+-]{1,24}$`.
-- [ ] Regenerar la build release de revisión con este banco (procedimiento de «actualizar el móvil» de `AGENTS.md`); no antes de cerrar los cambios de UI.
+- [x] Regenerar la build release con este banco (2026-11-28): **1.0.0** (`versionCode 100009`), firmada con el keystore compartido `dev.lluissunol` e instalada en el móvil (`adb install -r`, datos conservados). Se adelantó a la revisión de diseño por petición del usuario; la QA visual sigue pendiente.
 - [ ] Comprobar que la UI (textos, resumen, temporizador) se comporta con 40 preguntas y 30 min (escala de fuente 130/200 %).
 
 ## T-04 · Revisión de diseño de la fila «Intents fallits» del verificador (2026-11-28)

@@ -24,7 +24,8 @@ entrada para pasar el enlace a los aspirantes y descargar el APK. Nada más.
   app Android de organizadores en el MVP. La suplantación se acepta como riesgo social. La
   revocación y la sincronización que pueda requerir quedan para fase 2, si se justifican.
 - **Proyecto base** (web + Supabase, misma finalidad):
-  - Local: `C:\Users\lluis\Visual Studio Code Projects\arbitratge`
+  - Local: clon del proyecto base, fuera de este repo (ruta en `~/AGENTS.md`, «Material privado
+    por proyecto»; si no consta, pregunta antes de asumirla)
   - Repo: https://github.com/cfbbarcelona/arbitratge
   - Producción (antiguo; desde 2026-11-26 ese dominio es de este proyecto): https://arbitratge.futbolbotons.cat/
   - Reutilizable: banco de preguntas (`scripts/questions.sql`, migraciones en
@@ -127,12 +128,17 @@ de sello ARB1 existe en el APK final por ADR 0001, pero su material de build sig
   retroceso" de `01` §1.3 / `03` §4.3. La persistencia antes de avanzar se mantiene.
 - Paquete y `applicationId`: `dev.lluissunol.arbitratge` (decidido). La firma de release
   usa el keystore compartido `dev.lluissunol` (skill global `lluissunol-apk-signing`).
-- **Actualizar el móvil (decisión del usuario, 2026-11-24):** cuando pida «actualiza el móvil», instala **siempre la build
-  release de revisión, no la debug**. Procedimiento (todo fuera del repo, en `arbitratge-bank/work/`, hermano de este repo):
-  `ARB_BANK_FILE=<work>/review-bank.json ARB_SEAL_KEY_FILE=<work>/review-seal.der ARB_SEAL_KID=review ./gradlew :app-candidate:assembleRelease --no-build-cache`,
-  luego `zipalign -p 4` y `apksigner sign --ks <work>/review.jks --ks-pass file:<work>/ks.pass` → `<work>/arbitratge-review.apk`,
-  verificar con `apksigner verify` e `adb -s <serial> install -r`. Nunca imprimir contraseñas ni contenido del banco. La debug
-  (otra firma) da `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; no desinstales sin permiso (borra los datos).
+- **Actualizar el móvil (decisión del usuario, 2026-11-24; firmas aclaradas 2026-11-28):** cuando pida «actualiza el móvil»,
+  instala **siempre la build release, nunca la debug**. El APK se firma con el **keystore de release compartido
+  `dev.lluissunol`** (skill global `lluissunol-apk-signing`: dónde está, cómo se conecta a Gradle y qué digest debe tener el
+  certificado); **nunca** con la clave de sello ARB1 (esa solo firma credenciales, ADR 0001) ni con material guardado en este repo.
+  El banco real y la clave de sello se inyectan al compilar desde la carpeta privada del banco, fuera de este repo
+  (`ARB_BANK_FILE`, `ARB_SEAL_KEY_FILE`, `ARB_SEAL_KID`, con `--no-build-cache`); las rutas de esa carpeta, del keystore y de la
+  clave privada **no se escriben aquí**: este repositorio es público (ver `~/AGENTS.md` y las skills globales).
+  Después: `zipalign -f -p 4`, `apksigner sign` con ese keystore, `apksigner verify --print-certs` (v1 desactivado) e
+  `adb -s <serial> install -r`. Nunca imprimir contraseñas ni contenido del banco. La debug (otra firma) da
+  `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; no desinstales sin permiso (borra los datos): por eso el móvil lleva siempre la build
+  firmada con `dev.lluissunol`, que es la misma clave con la que se publicará.
 - Cada tarea termina con pruebas ejecutadas, riesgos/pendientes y rutas tocadas.
 - **Nunca mates procesos por nombre** (`taskkill /IM node.exe`, `killall node`, `pkill node`): pi y
   opencode corren en Node y se mataría la sesión. Solo por PID (p. ej. `.capture-ui.pid` de

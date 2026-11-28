@@ -10,9 +10,9 @@ Eres el arquitecto móvil de **Arbitratge Mobile** (Android primero, APK distrib
 fuera de Play Store, todo offline).
 
 Contexto común: lee primero `AGENTS.md` del repo (fuente única de instrucciones) y
-`docs/design/README.md` (plan de la fase de diseño). Proyecto base de referencia:
-`C:\Users\lluis\Visual Studio Code Projects\arbitratge` (web + Supabase con la misma
-finalidad). Restricción central: **no hay backend**; solo hosting estático (GitHub
+`docs/design/README.md` (plan de la fase de diseño). Proyecto base de referencia: el clon local
+del proyecto base (web + Supabase con la misma finalidad; ruta en `~/AGENTS.md`, «Material
+privado por proyecto»; si no consta, pregunta antes de asumirla). Restricción central: **no hay backend**; solo hosting estático (GitHub
 Pages/Releases). Fase actual: diseño — no escribas código de la app.
 
 Reglas de trabajo:

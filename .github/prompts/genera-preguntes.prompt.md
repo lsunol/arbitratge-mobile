@@ -19,9 +19,9 @@ amb aquesta configuració del projecte:
 2. **Reglament:** la versió vigent és l'etiqueta (data AAAA-MM-DD) de `docs/reglament/CURRENT`; usa
    `docs/reglament/<etiqueta>/rules.json` (unitats `art-N`/`art-N.M`, ja segmentades) i
    `docs/reglament/<etiqueta>/reglament.md`. `rulebook_version` = aquesta etiqueta.
-3. **Banc privat:** carpeta `$ARB_BANK_DIR` o, si no està definida,
-   `C:\Users\lluis\projects\arbitratge-bank` (fora del repo públic). Si no existeix, pregunta
-   abans de crear-la (amb `bank/`, `drafts/`, `work/` i `git init`, sense remot).
+3. **Banc privat:** carpeta `$ARB_BANK_DIR` o, si no està definida, la carpeta privada del banc
+   d'aquest projecte (fora del repo públic; vegeu `~/AGENTS.md`, «Material privado por proyecto»).
+   Si no existeix, pregunta abans de crear-la (amb `bank/`, `drafts/`, `work/` i `git init`, sense remot).
 4. **No repetir.** Abans de generar, construeix l'índex de preguntes existents a partir de:
    `<banc>/bank/bank.json` (si existeix) i tots els `<banc>/drafts/drafts-*.json` (incloses les
    descartades). Cap pregunta nova pot avaluar el mateix fet normatiu que una existent amb la

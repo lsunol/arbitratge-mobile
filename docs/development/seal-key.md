@@ -4,7 +4,7 @@ Par ECDSA P-256 (ES256) del ADR 0001. Sirve **solo** para sellar credenciales y 
 
 | Parte | Qué hace | Dónde vive | ¿En git? |
 |---|---|---|---|
-| **Privada** (PKCS#8 DER) | El APK la lleva embebida y **firma** cada credencial emitida | `~/.arbitratge-seal/<kid>.der` (Windows: `C:\Users\lluis\.arbitratge-seal\`) | **Nunca** |
+| **Privada** (PKCS#8 DER) | El APK la lleva embebida y **firma** cada credencial emitida | `~/.arbitratge-seal/<kid>.der` (carpeta privada por defecto de `scripts/gen-seal-key.mjs`; ruta vigente en `~/AGENTS.md`) | **Nunca** |
 | **Pública** (SPKI) | La PWA verificadora y el APK **verifican** con ella, según el `kid` de la credencial | `trusted-keys/<kid>.json` → copiada a `web/verificador/keys/` en el despliegue | Sí |
 
 No es la clave de firma del APK (ese es el keystore `dev.lluissunol`, skill `lluissunol-apk-signing`)

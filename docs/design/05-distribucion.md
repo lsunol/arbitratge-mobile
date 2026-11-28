@@ -451,7 +451,8 @@ verify` [PV: sintaxis] para la procedencia.
 Misma secuencia que los pasos 1–12, ejecutada por el mantenedor con Node y sin dependencias,
 usando `ARB_*` desde ficheros fuera de cualquier repo (`%USERPROFILE%\.arbitratge-keys\`). Sube
 los assets con `gh release create --draft` y publica al final. Se ejecuta en Windows (equipo del
-mantenedor); los ficheros de claves **no** deben estar dentro de `C:\Users\lluis\projects\…`.
+mantenedor); los ficheros de claves **no** deben estar dentro de ningún repositorio ni de la carpeta
+donde se clonan los repos.
 Ventajas e inconvenientes: §3.1 y §8.
 
 ---
