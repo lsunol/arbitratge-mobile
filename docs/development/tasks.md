@@ -52,3 +52,8 @@ salvo que el usuario diga expresamente que se difiere (ver T-04).
 - [x] Aviso de instalación compacto con cruz; cámara e imagen directas; fuera «Enganxa el text», «Instal·lar i preparar», claves del pie; «Què estem verificant?» con (i).
 - [ ] Revisión de `ux-designer`/`ui-designer` y `reviewer`; capturas de emulador a 100/130/200 %. Probado en Chrome (360 px, claro/oscuro) y con SW 1.1.0→1.1.1.
 - [ ] Publicar la web (`pages.yml`, manual) para que llegue a producción.
+
+## Aprobación del usuario (2026-11-29)
+
+El usuario da el visto bueno a T-01…T-06 y UI-09…UI-11 tras su revisión de la app y la web. Las revisiones de `ux-designer`/`ui-designer`/`reviewer` y la QA visual pendientes quedan **sustituidas por esta aprobación** (decisión del usuario). Web publicada (verificador 1.1.0). **Pendiente:** release de la app con T-05 (la 1.0.0 instalada no muestra «Intents fallits»).
+
