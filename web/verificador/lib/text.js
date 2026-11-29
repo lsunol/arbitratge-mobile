@@ -3,27 +3,22 @@
 export const T = {
   // V0
   v_intro: "Comprova una credencial d'àrbitre.",
-  v_offline_ready: "Preparat per fer-lo servir sense connexió.",
   v_offline_notready: "Encara no està preparat per fer-lo servir sense connexió.",
   v_offline_state: "Sense connexió",
   v_local: "La credencial es comprova en aquest dispositiu.",
   // Càmera
-  cam_rationale: "Necessitem la càmera només per llegir el QR. L'app no desa la imatge.",
   cam_hint: "Apunta la càmera al codi QR de la credencial. Mantén el mòbil quiet.",
   cam_denied:
-    "No tenim permís per usar la càmera. Pots activar-lo als ajustos del navegador o triar una de les altres opcions.",
+    "No tenim permís per usar la càmera. Pots activar-lo als ajustos del navegador o triar una imatge.",
   cam_unsupported: "Aquest dispositiu no permet escanejar des del navegador.",
   cam_busy: "No s'ha pogut obrir la càmera. Tanca altres apps que la facin servir i torna-ho a provar.",
   cam_noqr: "No trobem cap QR. Allunya o acosta el mòbil i evita reflexos.",
   cam_paused: "La càmera s'ha aturat en sortir de l'app. Toca per tornar-la a obrir.", // (nou)
-  cam_noqr_alt: "Pots triar una imatge o enganxar el text.", // 04 §5.3
+  cam_noqr_alt: "Pots triar una imatge.", // 04 §5.3
   // Imatge
-  img_noqr: "No hem trobat cap QR en aquesta imatge. Prova amb una imatge més nítida o enganxa el text.",
+  img_noqr: "No hem trobat cap QR en aquesta imatge. Prova amb una imatge més nítida.",
   img_whatsapp: "Si l'has rebut per WhatsApp, demana el PDF original.",
   img_reading: "Llegint la imatge…", // (nou)
-  // Text
-  clip_failed: "No s'ha pogut llegir el porta-retalls. Enganxa el text a mà.", // (nou)
-  paste_empty: "Enganxa o escriu el codi per poder comprovar-lo.", // (nou, 04 §5.5 «aria-describedby»)
   // Resultats
   d_name: "Nom",
   d_result: "Resultat",
@@ -39,10 +34,10 @@ export const T = {
   btn_retry_v: "Tornar-ho a provar",
   btn_update_pwa: "Buscar actualització",
   update_none: "Ja tens l'última versió del verificador.", // (nou)
-  update_found: "Hi ha una versió nova del verificador. Actualitza-la des de l'inici.", // (nou)
+  update_found: "Hi ha una versió nova del verificador. Cal actualitzar-la per poder verificar.", // (nou)
   update_offline: "Cal connexió a internet per buscar actualitzacions.", // (nou)
   update_unavailable: "Aquest navegador no permet buscar actualitzacions.", // (nou)
-  update_pwa: "Hi ha una versió nova del verificador.",
+  update_pwa: "Hi ha una versió nova del verificador. Cal actualitzar-la per poder verificar.",
   keys_discarded: (n) => `Entrades de claus descartades per error: ${n}.`, // (nou)
   // Instal·lació
   install_state_ok: "Preparat: ja pots fer-lo servir sense internet.",

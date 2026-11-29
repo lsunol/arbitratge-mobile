@@ -45,3 +45,10 @@ salvo que el usuario diga expresamente que se difiere (ver T-04).
 
 - [x] La pantalla de credencial y la imagen PNG de la app muestran «Intents fallits» (leído del `fail` del token desato; sin migración de BD). Test `CredentialImageTest`.
 - [ ] Captura de emulador (100/130/200 %) y revisión de diseño (la fila va bajo «Data de l'examen», junto al sello).
+
+## T-06 · Verificador: simplificación del inicio y bloqueo por versión nueva (2026-11-29, UI-11) — implementado (verificador 1.1.0), falta revisión de diseño y QA
+
+- [x] Con una versión nueva pendiente no se puede verificar hasta actualizar (`VerifierState.outdated`; test en `lifecycle.mjs`).
+- [x] Aviso de instalación compacto con cruz; cámara e imagen directas; fuera «Enganxa el text», «Instal·lar i preparar», claves del pie; «Què estem verificant?» con (i).
+- [ ] Revisión de `ux-designer`/`ui-designer` y `reviewer`; capturas de emulador a 100/130/200 %. Probado en Chrome (360 px, claro/oscuro) y con SW 1.1.0→1.1.1.
+- [ ] Publicar la web (`pages.yml`, manual) para que llegue a producción.

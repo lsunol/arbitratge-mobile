@@ -43,7 +43,7 @@ const visible = (s) =>
   String(s).replace(ALL_FORBIDDEN, (c) => `‹U+${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}›`);
 
 // ---------- navegación
-const SCREENS = ["home", "camera", "image", "text", "result", "install", "about"];
+const SCREENS = ["home", "camera", "result", "install", "about"];
 function render(id, { focus = true } = {}) {
   if (vs.phase === "stale") return;
   stopCamera();
@@ -57,9 +57,8 @@ function render(id, { focus = true } = {}) {
     window.scrollTo(0, 0);
   }
   if (id === "home" || id === "install") refreshPrepared();
-  if (id === "camera") resetCameraScreen();
-  if (id === "image") { $("image-msg").textContent = ""; $("image-fail").hidden = true; }
-  if (id === "text") updateCheckBtn();
+  if (id === "home") $("image-msg").textContent = "";
+  if (id === "camera") { resetCameraScreen(); beginCamera(); } // directa: sin pantalla intermedia (UI-11c)
   if (id === "about") fillAbout();
 }
 function go(id) {
@@ -75,19 +74,15 @@ window.addEventListener("popstate", (e) => {
 // ---------- estado sin conexión (V0 / V8)
 function offlineText() {
   switch (prepared.state) {
-    case "ready": return T.v_offline_ready;
     case "unchecked": return T.install_state_checking;
     case "unsupported": return T.install_state_unsupported;
     default: return navigator.onLine ? T.install_state_wait : T.v_offline_notready;
   }
 }
 function paintPrepared() {
-  $("offline-label").hidden = navigator.onLine;
-  $("offline-state").textContent = offlineText();
   $("install-state").textContent = prepared.state === "ready" ? T.install_state_ok : offlineText();
   $("install-done").hidden = !standalone();
   $("install-guide").hidden = standalone();
-  $("btn-install").hidden = prepared.state === "ready" && standalone();
 }
 let pollTimer = null;
 async function refreshPrepared(poll = 0) {
@@ -132,6 +127,7 @@ function maybeInstallBanner() {
 // ---------- actualización del SW (04 §5.9): no se activa a mitad de una verificación
 let updating = false;
 function showUpdate(worker) {
+  vs.markOutdated(); // UI-11a: con una versión nueva pendiente no se puede verificar hasta actualizar
   $("update-text").textContent = T.update_pwa;
   $("btn-update-apply").textContent = "Actualitzar";
   $("update-banner").hidden = false;
@@ -159,7 +155,6 @@ async function onControllerChange() {
 function enterStaleUi() {
   stopCamera();
   $("keys-loading").hidden = true;
-  $("token-input").value = "";
   clear($("screen-result"));
   for (const s of SCREENS) $("screen-" + s).hidden = true;
   $("main").hidden = true;
@@ -171,13 +166,13 @@ function enterStaleUi() {
 }
 $("btn-stale-reload").addEventListener("click", () => location.reload());
 // Entradas de verificación: deshabilitadas hasta que las claves estén cargadas y tras `stale`.
-const VERIFY_CONTROLS = ["btn-camera", "btn-image", "btn-text", "btn-pick", "btn-clip", "btn-check", "btn-cam-continue", "btn-cam-retry", "file-input", "token-input"];
+const VERIFY_CONTROLS = ["btn-camera", "btn-image", "btn-cam-retry", "btn-cam-image", "file-input"];
 function applyPhase(phase) {
   if (phase === "stale") { enterStaleUi(); return; }
   $("keys-loading").hidden = phase !== "loading";
-  for (const id of VERIFY_CONTROLS) $(id).disabled = phase !== "ready";
+  for (const id of VERIFY_CONTROLS) $(id).disabled = !vs.canVerify;
   paintKeys();
-  if (current === "text") updateCheckBtn();
+  if (vs.outdated && current === "camera") { stopCamera(); history.back(); }
 }
 async function registerSw() {
   if (!("serviceWorker" in navigator) || !isSecureContext) return;
@@ -203,8 +198,7 @@ async function registerSw() {
 // ---------- claus
 function paintKeys() {
   $("keys-warning").hidden = vs.phase !== "ready" || vs.keys.size > 0;
-  const ids = [...vs.keys.keys()].sort().join(", ") || "cap";
-  $("foot-version").textContent = `versió ${appVersion} · claus: ${vs.phase === "ready" ? ids : "…"}`;
+  $("foot-version").textContent = `versió ${appVersion}`;
 }
 // Se carga UNA vez por carga de página, antes de habilitar la verificación.
 async function loadKeys() {
@@ -354,55 +348,31 @@ async function process(raw) {
   showResult(r.res);
 }
 
-// ---------- V3 text
-function updateCheckBtn() {
-  const empty = $("token-input").value.length === 0;
-  $("btn-check").disabled = empty || !vs.canVerify;
-  $("paste-hint").hidden = !empty;
-  $("token-input").setAttribute("aria-describedby", empty ? "paste-hint" : "");
+// ---------- imatge: el botó obre directament el selector de fitxers (UI-11d)
+/** Missatge de la lectura d'imatge: a l'inici, o a la pantalla de càmera si s'ha triat des d'allà. */
+function imageMsg(text, failed) {
+  if (failed && current === "camera") camError(text, false);
+  else $("image-msg").textContent = text;
 }
-$("token-input").addEventListener("input", updateCheckBtn);
-$("btn-check").addEventListener("click", () => process($("token-input").value));
-$("btn-clip").addEventListener("click", async () => {
-  $("clip-msg").textContent = "";
-  try {
-    const t = await navigator.clipboard.readText();
-    if (!vs.canVerify) return; // `stale` (o aún cargando) mientras se leía el porta-retalls
-    $("token-input").value = t;
-    updateCheckBtn();
-    $("token-input").focus();
-  } catch { $("clip-msg").textContent = T.clip_failed; }
-});
-$("btn-clip").hidden = !navigator.clipboard?.readText;
-
-// ---------- V2 imatge
-$("btn-pick").addEventListener("click", () => $("file-input").click());
 $("file-input").addEventListener("change", async () => {
   const f = $("file-input").files?.[0];
   $("file-input").value = "";
   if (!f || !vs.canVerify) return;
-  $("image-fail").hidden = true;
-  $("image-msg").textContent = T.img_reading;
+  imageMsg(T.img_reading, false);
   let text = null;
   try { text = await decodeImageFile(f); } catch { text = null; }
-  if (text === null) {
-    $("image-msg").textContent = `${T.img_noqr} ${T.img_whatsapp}`;
-    $("image-fail").hidden = false;
-    return;
-  }
-  $("image-msg").textContent = "";
+  if (text === null) { imageMsg(`${T.img_noqr} ${T.img_whatsapp}`, true); return; }
+  imageMsg("", false);
   process(text);
 });
 
 // ---------- V1 càmera
 function resetCameraScreen() {
-  $("cam-rationale").hidden = false;
   $("cam-live").hidden = true;
   $("cam-error").hidden = true;
   $("btn-torch").hidden = true;
 }
 function camError(msg, retry) {
-  $("cam-rationale").hidden = true;
   $("cam-live").hidden = true;
   $("cam-error").hidden = false;
   $("cam-error-text").textContent = msg;
@@ -415,7 +385,6 @@ function onCameraFound(text) {
   process(text);
 }
 async function beginCamera() {
-  $("cam-rationale").hidden = true;
   $("cam-error").hidden = true;
   $("cam-live").hidden = false;
   $("cam-hint").textContent = T.cam_hint;
@@ -434,8 +403,8 @@ async function beginCamera() {
   else camError(T.cam_unsupported, false);
 }
 function stopCamera() { camSession.cancel(); camera = null; }
-$("btn-cam-continue").addEventListener("click", beginCamera);
 $("btn-cam-retry").addEventListener("click", beginCamera);
+$("btn-cam-image").addEventListener("click", () => $("file-input").click());
 $("btn-cam-cancel").addEventListener("click", () => history.back());
 $("btn-torch").addEventListener("click", async () => { try { await camera?.toggleTorch(); } catch { $("btn-torch").hidden = true; } });
 // App en segundo plano: se invalida cualquier arranque pendiente y se para el stream. Al volver se
@@ -456,9 +425,7 @@ function fillAbout() {
 
 // ---------- cableado general
 $("btn-camera").addEventListener("click", () => go("camera"));
-$("btn-image").addEventListener("click", () => go("image"));
-$("btn-text").addEventListener("click", () => go("text"));
-$("btn-install").addEventListener("click", () => go("install"));
+$("btn-image").addEventListener("click", () => $("file-input").click());
 $("btn-about").addEventListener("click", () => go("about"));
 $("btn-check-ready").addEventListener("click", async () => {
   $("install-state").textContent = T.install_state_checking;
@@ -472,7 +439,6 @@ $("btn-install-dismiss").addEventListener("click", () => {
   try { localStorage.setItem("installDismissedUntil", String(Date.now() + 7 * 864e5)); } catch { /* ignore */ }
 });
 document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => history.back()));
-document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => go(b.dataset.goto)));
 document.querySelectorAll("[data-host]").forEach((n) => { n.textContent = host; });
 
 // ---------- arranque

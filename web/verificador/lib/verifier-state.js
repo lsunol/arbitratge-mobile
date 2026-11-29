@@ -12,10 +12,19 @@ export class VerifierState {
     this.lastResult = null;
     this.onChange = null;
     this.run = 0;
+    this.outdated = false; // hay una versión nueva descargada y pendiente de activar: no se verifica hasta actualizar
   }
 
   get canVerify() {
-    return this.phase === "ready";
+    return this.phase === "ready" && !this.outdated;
+  }
+
+  /** Hay una versión nueva del verificador pendiente: bloquea la verificación (se sale recargando tras actualizar). */
+  markOutdated() {
+    if (this.phase === "stale" || this.outdated) return;
+    this.outdated = true;
+    this.run++; // lo que esté en vuelo se descarta
+    this.onChange?.(this.phase);
   }
 
   /** Fin de la carga inicial de claves. Ignorada si ya no estamos en `loading` (p. ej. `stale`). */
@@ -44,7 +53,7 @@ export class VerifierState {
     if (!this.canVerify) return { status: "blocked" };
     const mine = ++this.run;
     const res = await verifyFn(raw, this.keys);
-    if (this.phase !== "ready" || mine !== this.run) return { status: "discarded" };
+    if (this.phase !== "ready" || this.outdated || mine !== this.run) return { status: "discarded" };
     this.lastRaw = raw;
     this.lastResult = res;
     return { status: "ok", res };

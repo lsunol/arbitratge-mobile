@@ -311,6 +311,24 @@ await t("estado: stale borra resultado y token, bloquea y es irreversible", asyn
   vs.enterStale();
   assert.deepEqual(seen, ["stale"]);
 });
+await t("UI-11a: con una versión nueva pendiente (outdated) no se puede verificar y lo en vuelo se descarta", async () => {
+  const vs = new VerifierState();
+  vs.setKeys(await keysWithStatus("active"));
+  assert.equal(vs.canVerify, true);
+  const gate = deferred();
+  const p = vs.verify(V01, async (raw, keys) => { const res = await verifyToken(raw, keys); await gate.promise; return res; });
+  await tick();
+  const seen = [];
+  vs.onChange = (ph) => seen.push(ph);
+  vs.markOutdated();
+  assert.equal(vs.canVerify, false);
+  assert.equal(vs.phase, "ready");
+  gate.resolve();
+  assert.deepEqual(await p, { status: "discarded" });
+  assert.deepEqual(await vs.verify(V01, verifyToken), { status: "blocked" });
+  vs.markOutdated();
+  assert.deepEqual(seen, ["ready"]);
+});
 await t("estado: una comprobación que termina DESPUÉS de stale se descarta", async () => {
   const vs = new VerifierState();
   vs.setKeys(await keysWithStatus("active"));

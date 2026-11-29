@@ -111,4 +111,15 @@ t("UI-07: textos retirados del verificador no existen", () => {
   }
 });
 
+t("UI-11: inicio simplificado y flujos directos", () => {
+  const html = read("index.html");
+  const all = ["index.html", "app.js", "lib/text.js"].map(read).join(" ");
+  for (const bad of ["Enganxa el text", "Enganxa aquí", "Necessitem la càmera", "Triar imatge", "id=\"btn-install\"", "Sobre els límits", "Preparat per fer-lo servir sense connexió", "Ara no", "claus:", "token-input", "cam-rationale", "btn-cam-continue", "btn-pick", "screen-text", "screen-image"]) {
+    assert.ok(!all.includes(bad), `no debe existir: ${bad}`);
+  }
+  assert.ok(html.includes("Què estem verificant?") && html.includes('href="#i-info"'));
+  assert.ok(/id="btn-install-dismiss"[^>]*aria-label="[^"]+"/.test(html) && html.includes('href="#i-x"'));
+  assert.ok(/id="btn-image"/.test(html) && /id="file-input"/.test(html));
+});
+
 if (!process.exitCode) console.log(`static: ${n} comprobaciones OK`);

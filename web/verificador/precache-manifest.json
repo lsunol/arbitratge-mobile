@@ -1,10 +1,10 @@
 {
-  "version": "1.0.0",
-  "cache": "verificador-1.0.0",
+  "version": "1.1.0",
+  "cache": "verificador-1.1.0",
   "files": [
     {
       "path": "app.js",
-      "sha256": "fa4b11b8bd6eb8a64bd9d86681b6a72ec93a55b05937f74b8d0cfef6c199a71c"
+      "sha256": "2a4a58db6e01fd842ed4199c13f0af1122b85e0c007ec9321d95a8d7ab3e76b4"
     },
     {
       "path": "icons/apple-touch-icon.png",
@@ -28,7 +28,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "90e300237e0d9906050dd7cfd01836388838360c687c3eec977a5f9681d0fee0"
+      "sha256": "bdd6f86c7f049e981c3f72fdf63fd210b7191b037bfb67358bdd0c2ffc29eb01"
     },
     {
       "path": "keys/index.json",
@@ -68,11 +68,11 @@
     },
     {
       "path": "lib/text.js",
-      "sha256": "03cd0eff30fac0830f59c933c7801db9a55e08c502862b72ba49d79b0ba2896d"
+      "sha256": "c8c2625b5ea4708dfea121677361647ddb56eeb119bed7181db813211a81a71e"
     },
     {
       "path": "lib/verifier-state.js",
-      "sha256": "9f0b17988b2adb0465d5c90fe7bf342fc0178eadcf21fce09c5f4bbf87d5d6ce"
+      "sha256": "1f07ff7a0d125e089eaa715597bf4dad708c93c03a4a0ddb7faf187270dd4dc1"
     },
     {
       "path": "manifest.webmanifest",
@@ -80,7 +80,7 @@
     },
     {
       "path": "styles.css",
-      "sha256": "d6c1d9ffc84937e11543d90353bbf8d7a5c587dbc9f7c0fb0dd42b4a8f542211"
+      "sha256": "d26e32930417ffe71bc8f82cdb99a60fa7862a9d94f66018362e628c68d1f18d"
     },
     {
       "path": "vendor/jsQR.js",
