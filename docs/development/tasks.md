@@ -41,6 +41,7 @@ salvo que el usuario diga expresamente que se difiere (ver T-04).
 - [ ] Comprobar UI-07: el carnet VÀLIDA sigue cabiendo sin scroll en ~360×780 dp a 100 % con las 4 filas (Data, Encerts, Temps, Intents fallits, Codi).
 - [ ] Captura de emulador adjunta.
 
-## T-05 · Mostrar `fail` también en la app del candidato (opcional, 2026-11-28)
+## T-05 · Mostrar `fail` también en la app del candidato (2026-11-29) — implementado, falta QA visual
 
-- [ ] Decidir si la pantalla de credencial/PDF de la app muestra «Intents fallits» (relacionado con T-01).
+- [x] La pantalla de credencial y la imagen PNG de la app muestran «Intents fallits» (leído del `fail` del token desato; sin migración de BD). Test `CredentialImageTest`.
+- [ ] Captura de emulador (100/130/200 %) y revisión de diseño (la fila va bajo «Data de l'examen», junto al sello).

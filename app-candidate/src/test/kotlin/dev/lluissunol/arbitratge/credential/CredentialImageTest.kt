@@ -36,4 +36,10 @@ class CredentialImageTest {
         assertEquals(VerificationCode.OK, CredentialVerifier(trusted).verify(text).code)
         assertTrue(bmp.height > bmp.width)
     }
+
+    @Test fun failedAttemptsAreReadFromTheStoredToken() {
+        val n = dev.lluissunol.arbitratge.ui.credentialFailedAttempts(TestEnv.realIssuingToken())
+        assertTrue(n != null && n in 0..99)
+        assertEquals(null, dev.lluissunol.arbitratge.ui.credentialFailedAttempts("ARB1.no"))
+    }
 }

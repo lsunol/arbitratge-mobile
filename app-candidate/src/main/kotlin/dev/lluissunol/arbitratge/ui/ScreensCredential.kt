@@ -74,6 +74,13 @@ private fun displayDate(iat: String): String = credentialDisplayDate(iat)
 
 internal fun credentialShortCode(cid: String) = cid.substring(0, 4).uppercase() + "-" + cid.substring(4, 8).uppercase()
 
+/** Intents d'examen suspesos abans d'aquesta credencial (`fail` del payload ARB1); `null` si no es pot llegir. Només lectura del token desat. */
+internal fun credentialFailedAttempts(token: String): Int? {
+    val seg = token.split('.').getOrNull(1) ?: return null
+    val json = dev.lluissunol.arbitratge.credential.Base64Url.decodeCanonical(seg)?.toString(Charsets.UTF_8) ?: return null
+    return Regex(""""fail"\s*:\s*(\d{1,2})""").find(json)?.groupValues?.get(1)?.toIntOrNull()
+}
+
 internal fun credentialDisplayDate(iat: String): String =
     runCatching { LocalDate.parse(iat).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) }.getOrDefault(iat)
 
@@ -118,11 +125,21 @@ fun ApteStamp(modifier: Modifier = Modifier, ink: Color = BrandColors.StampInk) 
 
 /** Data de l'examen: etiqueta sobre el valor (sempre apilats). */
 @Composable
-private fun DateField(date: String, modifier: Modifier = Modifier) {
-    val label = stringResource(R.string.cred_field_date)
-    Column(modifier.semantics(mergeDescendants = true) { contentDescription = "$label: $date" }) {
+private fun DateField(date: String, failed: Int?, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        LabeledValue(stringResource(R.string.cred_field_date), date)
+        if (failed != null) {
+            Spacer(Modifier.height(8.dp))
+            LabeledValue(stringResource(R.string.cred_field_failed), failed.toString(), "cred_failed")
+        }
+    }
+}
+
+@Composable
+private fun LabeledValue(label: String, value: String, tag: String? = null) {
+    Column(Modifier.then(if (tag != null) Modifier.testTag(tag) else Modifier).semantics(mergeDescendants = true) { contentDescription = "$label: $value" }) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = BrandColors.PaperMuted)
-        Text(date, style = MaterialTheme.typography.titleMedium, color = BrandColors.PaperInk)
+        Text(value, style = MaterialTheme.typography.titleMedium, color = BrandColors.PaperInk)
     }
 }
 
@@ -132,23 +149,24 @@ private fun DateField(date: String, modifier: Modifier = Modifier) {
  * Enrere: gest/botó del sistema (BackHandler d'ArbitratgeRoot). «Descarregar» desa la imatge PNG a Baixades i «Compartir»
  * obre el full de compartir (T-01/T-02). Només presentació: el QR (ARB1) no canvia.
  */
-private class CredentialImageLabels(val apte: String, val date: String, val code: String, val header: String)
+private class CredentialImageLabels(val apte: String, val date: String, val code: String, val header: String, val failed: String)
 
 @Composable
 fun CredentialScreen(c: StoredCredential, onPresent: () -> Unit, onBack: () -> Unit) {
     // El token guardado es lo que se codifica: nunca se reconstruye (02 §3.7.10 paso 6).
     val qr = remember(c.token) { QrEncoder.encode(c.token) }
+    val failed = remember(c.token) { credentialFailedAttempts(c.token) }
     val context = LocalContext.current
     val labels = CredentialImageLabels(
         stringResource(R.string.cred_value_apte), stringResource(R.string.cred_field_date), stringResource(R.string.cred_field_code),
-        stringResource(R.string.cred_image_header),
+        stringResource(R.string.cred_image_header), stringResource(R.string.cred_field_failed),
     )
     val okMsg = stringResource(R.string.cred_download_ok)
     val failMsg = stringResource(R.string.cred_download_fail)
     val shareTitle = stringResource(R.string.cred_share_title)
     // T-01: la imatge es genera amb el token desat (mai reconstruït) i la llegeix el verificador.
     fun image() = CredentialImage.render(
-        c.name, labels.apte, labels.date, displayDate(c.iat), labels.code, credentialShortCode(c.cid), labels.header, qr,
+        c.name, labels.apte, labels.date, displayDate(c.iat), labels.code, credentialShortCode(c.cid), labels.header, qr, labels.failed, failed,
     )
     fun share() = runCatching { CredentialExport.share(context, image(), credentialShortCode(c.cid), shareTitle) }
         .onFailure { Toast.makeText(context, failMsg, Toast.LENGTH_LONG).show() }
@@ -175,12 +193,12 @@ fun CredentialScreen(c: StoredCredential, onPresent: () -> Unit, onBack: () -> U
                     Spacer(Modifier.height(12.dp))
                     if (!isExtraLargeText()) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-                            DateField(displayDate(c.iat), Modifier.weight(1f))
+                            DateField(displayDate(c.iat), failed, Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
                             ApteStamp(Modifier.offset(x = 6.dp, y = (-6).dp))
                         }
                     } else { // 200 %: el segell va a la seva pròpia fila
-                        DateField(displayDate(c.iat), Modifier.fillMaxWidth())
+                        DateField(displayDate(c.iat), failed, Modifier.fillMaxWidth())
                         ApteStamp(Modifier.padding(start = 8.dp, top = 12.dp, bottom = 10.dp))
                     }
                     Spacer(Modifier.height(16.dp))

@@ -22,14 +22,15 @@ object CredentialImage {
     /** [subtitle] és la línia de resultat («APTE»); [dateLabel]/[dateText] i [codeLabel]/[code] es mostren sota el nom. */
     fun render(
         name: String, subtitle: String, dateLabel: String, dateText: String, codeLabel: String, code: String,
-        header: String, qr: QrMatrix,
+        header: String, qr: QrMatrix, failedLabel: String? = null, failed: Int? = null,
     ): Bitmap {
+        val extra = if (failedLabel != null && failed != null) 52 else 0
         val quiet = 4
         val qrSide = WIDTH - 2 * PAD
         val module = qrSide / (qr.size + 2 * quiet)
         val qrPx = module * (qr.size + 2 * quiet)
         val nameLines = wrap(name, namePaint(), (WIDTH - 2 * PAD).toFloat())
-        val height = BAND + PAD + 80 * nameLines.size + 90 + 110 + 40 + qrPx + PAD
+        val height = BAND + PAD + 80 * nameLines.size + 90 + 110 + 40 + extra + qrPx + PAD
         val bmp = Bitmap.createBitmap(WIDTH, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawColor(Color.WHITE)
@@ -43,7 +44,8 @@ object CredentialImage {
         y += 110f
         c.drawText("$dateLabel: $dateText", PAD.toFloat(), y, text(38f, MUTED))
         c.drawText("$codeLabel: $code", PAD.toFloat(), y + 52f, text(38f, MUTED, mono = true))
-        y += 40f + 52f
+        if (extra > 0) c.drawText("$failedLabel: $failed", PAD.toFloat(), y + 104f, text(38f, MUTED))
+        y += 40f + 52f + extra
         val left = (WIDTH - qrPx) / 2
         val top = y.toInt()
         val white = Paint().apply { color = Color.WHITE }
